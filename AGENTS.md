@@ -14,7 +14,7 @@ Este é o ponto de partida de qualquer agente (implementador ou avaliador) que t
 |---|---|
 | `./scripts/up.sh` | Sobe tudo (banco + app) a partir de um clone limpo: build, migrações, seed e healthcheck. Espera ficar saudável. |
 | `./scripts/down.sh` | Derruba tudo que o `up.sh` iniciou (containers e rede). `./scripts/down.sh --volumes` apaga também os dados. |
-| `./scripts/gates.sh` | Gates do projeto: lint (ESLint), typecheck (`tsc --noEmit`) e testes automatizados (Vitest, unitários e de integração com PostgreSQL real), num ambiente isolado (`catraca-test`) que é sempre derrubado ao final. Sai com código diferente de 0 se algo falhar. |
+| `./scripts/gates.sh` | Gates do projeto: lint (ESLint), typecheck (`tsc --noEmit`) e testes automatizados (Vitest, unitários e de integração com PostgreSQL real), num ambiente isolado (projeto `catraca-test`, ou o valor de `GATES_PROJECT`) que é sempre derrubado ao final. Sai com código diferente de 0 se algo falhar. |
 | `./scripts/npm.sh <args>` | Roda `npm` num container Node 22 com o repositório montado (ex.: `./scripts/npm.sh install zod`). |
 
 Para inspecionar o banco do produto: `docker compose exec db psql -U catraca -d catraca`.
@@ -40,7 +40,8 @@ docker compose -f docker-compose.test.yml down -v
 - Tudo em **PT-BR**: documentos, mensagens da interface, commits e PRs.
 - **Uma feature por vez**, na ordem das waves do PRD, e **sempre com autorização do usuário** antes de cada passo (spec, implementação de cada etapa, commit, push, PR, avaliação, merge). Mostre o diff antes de cada commit.
 - Cada feature é implementada na branch `feat/FXX-<nome>`, com um commit por etapa do `plan.md`, e integrada por **PR aberto como rascunho** (`gh pr create --draft`).
-- **Rode os gates ao fim de cada etapa** (`./scripts/gates.sh`) e mostre a saída. Antes de dar uma feature como pronta, rode de verdade `./scripts/up.sh`, `./scripts/down.sh` e `./scripts/gates.sh`.
+- **Rode os gates ao fim de cada etapa** (`./scripts/gates.sh`) e mostre a saída.
+- **Em worktrees paralelas, rode os gates com `GATES_PROJECT=catraca-test-<feature>`** (ex.: `GATES_PROJECT=catraca-test-f02 ./scripts/gates.sh`). **Só uma worktree sobe o produto (`up.sh`) por vez**, porque o projeto `catraca` e a porta 3000 são compartilhados: antes de subir, confira `docker ps` e combine com o usuário. Antes de dar uma feature como pronta, rode de verdade `./scripts/up.sh`, `./scripts/down.sh` e `./scripts/gates.sh`.
 - **Quem implementou não avalia.** A avaliação é feita por um subagente novo (contexto vazio) ou por outra sessão, que recebe **só** o caminho do `contract.md` e o hash do commit.
 - **Relatórios imutáveis:** cada avaliação gera um arquivo novo em `docs/features/FXX-*/reports/AAAA-MM-DD-eval-NN.md`, commitado sozinho e nunca editado. Item reprovado volta para correção e gera um relatório novo.
 - `project-state.json` é a memória do projeto: atualize a cada mudança de status. Uma feature só vai para `done` quando o relatório mais recente aprova todos os itens; antes disso fica `in_review`.
