@@ -30,7 +30,7 @@
     "F03": {
       "name": "Motor de compra e gateway simulado",
       "wave": 2,
-      "status": "in_progress",
+      "status": "in_review",
       "docs": "docs/features/F03-compra",
       "branch": "feat/F03-compra",
       "pr": "https://github.com/filipesouzadeveloper/DesafioCatracaAgente/pull/2",
