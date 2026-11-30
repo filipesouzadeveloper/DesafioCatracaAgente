@@ -101,6 +101,7 @@ graph TD
 - `GATEWAY_DELAY_SCALE` tem padrão `1` no compose do produto e `0.01` no compose de testes. Nenhuma variável de chave de pagamento existe.
 - Pool do Prisma: `connection_limit=40&pool_timeout=20` na `DATABASE_URL` do produto (preparando as 30 compras simultâneas de R07).
 - O Postgres do produto não publica porta no host (só a rede interna do compose). Para inspeção, use `docker compose exec db psql -U catraca`.
+- A imagem `node:22-bookworm-slim` não tem `curl` nem `wget`. O healthcheck do serviço `app` no compose usa o `fetch` nativo do Node: `node -e "fetch('http://localhost:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"` (intervalo 3 s, timeout 3 s, 40 tentativas, `start_period` 20 s).
 - `down.sh` mantém o volume do banco (para provar que a seed é idempotente ao subir de novo). `down.sh --volumes` (ou `-v`) zera os dados.
 
 ## 4. Visão dos componentes
@@ -112,7 +113,7 @@ graph TD
 | `package.json` / `package-lock.json` | Novo | Dependências e scripts | Scripts `dev`, `build`, `start`, `lint`, `typecheck`, `test`, `gates`; `prisma.seed = "tsx prisma/seed.ts"` |
 | `tsconfig.json`, `next.config.ts`, `eslint.config.mjs`, `vitest.config.ts` | Novo | Configuração | Alias `@/*` → `src/*`; `experimental.authInterrupts`; ESLint `next/core-web-vitals` + `next/typescript`; Vitest em ambiente node, `fileParallelism: false`, reporter `verbose` |
 | `Dockerfile`, `.dockerignore` | Novo | Imagem única (alvos `dev` e `runner`) | Instala openssl; `npm ci`; `prisma generate`; `next build` |
-| `docker-compose.yml` | Novo | Produto (`name: catraca`) | Serviços `db` (postgres:16-alpine, volume `catraca-db`, healthcheck `pg_isready`) e `app` (porta `3000:3000`, `depends_on` db healthy, healthcheck em `/api/health`) |
+| `docker-compose.yml` | Novo | Produto (`name: catraca`) | Serviços `db` (postgres:16-alpine, volume `catraca-db`, healthcheck `pg_isready`) e `app` (porta `3000:3000`, `depends_on` db healthy, healthcheck em `/api/health` via `node -e`, porque a imagem slim não tem curl nem wget; veja Premissas) |
 | `docker-compose.test.yml` | Novo | Gates (`name: catraca-test`) | `db-test` em tmpfs; `tests` (alvo `dev`) roda migrate e `npm run gates` |
 | `scripts/docker-entrypoint.sh` | Novo | Entrypoint do app | `prisma migrate deploy` → `prisma db seed` → `exec next start -H 0.0.0.0 -p 3000` |
 | `scripts/up.sh` | Novo | Subir | `docker compose up -d --build --wait`; em caso de falha, mostra `logs --tail=100` e sai com 1; em caso de sucesso, imprime URLs e credenciais |
@@ -139,7 +140,7 @@ graph TD
 | `src/server/auth/service.ts` | Novo | Casos de uso | `registerParticipant(input)` sempre cria `PARTICIPANT` e ignora qualquer campo de papel; `authenticate(email, senha)` |
 | `src/server/auth/session.ts` | Novo | Sessão | `createSession(userId)` devolve token e expiração (7 dias); `getUserBySessionToken(token)` ignora sessão expirada; `destroySession(token)`; constantes do cookie |
 | `src/server/auth/guards.ts` | Novo | Autorização | Páginas: `getCurrentUser()`, `requireUser(next)`, `requireOrganizer(next)` (visitante → redirect `/entrar?next=`; participante → `forbidden()`), `requireParticipant(next)`. Route Handlers: `authorizeRequest(req, role)` devolve o usuário ou uma `Response` (`303` para `/entrar` ou `403` com a mensagem) |
-| `src/server/http.ts` | Novo | Utilitários HTTP | `redirect303(url, req)`, leitura de `formData` com tolerância a campos ausentes, `safeNext(next)` (só aceita caminho relativo que começa com `/` e não com `//`) |
+| `src/server/http.ts` | Novo | Utilitários HTTP | `redirect303(path)`: devolve `NextResponse` com status 303 e header `Location` **relativo** (ex.: `/organizador`, `/cadastro?erro=…`), sem `NextResponse.redirect` e sem montar URL absoluta a partir de `req.url`, porque com `next start -H 0.0.0.0` o host sairia como `0.0.0.0` e quebraria no navegador; cookies são definidos em `response.cookies`. Também faz leitura de `formData` com tolerância a campos ausentes e `safeNext(next)` (só aceita caminho relativo que começa com `/` e não com `//`) |
 | `src/lib/time.ts` | Novo | Datas | `parseLocalDateTime("2026-12-05T21:00")` → `Date` em −03:00; `toIsoWithOffset(date)` → `"2026-12-05T21:00:00-03:00"`; `toLocalInputValue(date)` |
 | `src/lib/format.ts` | Novo | Formatação | `formatBRL(35000)` → `"R$ 350,00"`; `formatDateTime(date)` → `"05/12/2026 21:00"` |
 
@@ -210,6 +211,8 @@ set-cookie: catraca_session=<token>; Path=/; HttpOnly; SameSite=Lax; Max-Age=604
 | senha < 8 caracteres | `303` → `/cadastro?erro=senha_curta&…` |
 
 Um campo extra `role` é ignorado: o usuário criado é sempre `PARTICIPANT`.
+
+Todos os redirects das rotas usam `Location` relativo (`location: /`, nunca `http://0.0.0.0:3000/`).
 
 **`POST /api/auth/login`** (form: `email`, `password`, `next` opcional)
 
@@ -354,6 +357,7 @@ Os testes rodam em `./scripts/gates.sh` (compose `catraca-test`, Postgres real, 
 | `session: ciclo de vida` | criar → buscar → destruir | usuário encontrado e depois `null` |
 | `session: expirada` | `expires_at` no passado | `null` |
 | `auth.routes: register 303 + cookie` | form válido | status 303, location `/`, `set-cookie` com HttpOnly |
+| `auth.routes: location sempre relativo` | requests com `req.url` em `http://0.0.0.0:3000/...` para register (sucesso e erro), login (organizador, participante, erro) e logout | todo header `Location` começa com `/` e não contém `://` nem `0.0.0.0` (ex.: exatamente `/organizador`) |
 | `auth.routes: register ignora role` | `role=ORGANIZER` | usuário PARTICIPANT |
 | `auth.routes: register duplicado` | — | 303 para `/cadastro?erro=email_em_uso…` |
 | `auth.routes: login do organizador` | orgA | 303 para `/organizador` |

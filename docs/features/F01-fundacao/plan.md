@@ -8,7 +8,7 @@
 - A porta 3000 está livre no host.
 - Detalhes técnicos de cada passo: [spec.md](spec.md). Itens que o avaliador vai exercitar: [contract.md](contract.md).
 
-Cada etapa termina com um commit `feat(F01): <etapa>`.
+A implementação acontece na branch `feat/F01-fundacao`, criada a partir da `main` e integrada por PR depois da avaliação independente. Cada etapa termina com um commit `feat(F01): <etapa>` nessa branch.
 
 ### Etapa 1: Scaffolding e harness de desenvolvimento
 
