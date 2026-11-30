@@ -30,9 +30,9 @@
     "F03": {
       "name": "Motor de compra e gateway simulado",
       "wave": 2,
-      "status": "spec_ready",
+      "status": "in_progress",
       "docs": "docs/features/F03-compra",
-      "branch": null,
+      "branch": "feat/F03-compra",
       "pr": null,
       "latestReport": null
     },

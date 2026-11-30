@@ -1,8 +1,8 @@
 // Apoio aos testes de integração: limpeza do banco e fábricas reaproveitáveis pelas features.
-import { randomBytes } from "node:crypto";
 import type { EventStatus, Prisma, TicketChannel, TicketStatus, UserRole } from "@prisma/client";
 import { prisma } from "@/server/db";
 import { newId } from "@/server/ids";
+import { generateTicketCode } from "@/server/purchase/code";
 
 export async function resetDb(): Promise<void> {
   await prisma.$executeRawUnsafe(
@@ -49,11 +49,8 @@ export async function makeEvent(
   });
 }
 
-const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-
-export function randomCode(): string {
-  return Array.from(randomBytes(8), (b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join("");
-}
+/** Apelido mantido por compatibilidade: o gerador oficial é `generateTicketCode` (F03). */
+export const randomCode = generateTicketCode;
 
 export async function makeTicket(
   eventId: string,
@@ -65,7 +62,7 @@ export async function makeTicket(
   return prisma.ticket.create({
     data: {
       id: newId("tkt"),
-      code: randomCode(),
+      code: generateTicketCode(),
       status: "pending",
       pricePaidCents: 10_000,
       channel: "partner",
