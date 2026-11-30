@@ -1,3 +1,4 @@
+import type { Ticket } from "@prisma/client";
 import { beforeEach, describe, expect, it } from "vitest";
 import { prisma } from "@/server/db";
 import { EventNotFoundError, ValidationError } from "@/server/errors";
@@ -16,6 +17,9 @@ import { makeEvent, makeOrganizer, makeTicket, randomCode, resetDb } from "../he
 import { DAY_MS, deferred, localInput, validEventFields } from "../helpers/events";
 
 const row = (id: string) => prisma.event.findUniqueOrThrow({ where: { id } });
+
+/** Campos que não são copiados do ingresso-modelo (gerados de novo ou pelo banco). */
+const COPY_OMIT = new Set(["id", "code", "createdAt", "updatedAt"]);
 
 /** Espera até haver uma sessão do Postgres bloqueada aguardando trava (sinal vindo do próprio banco). */
 async function waitForBlockedBackend(timeoutMs = 10_000) {
@@ -192,7 +196,11 @@ describe("serviço de eventos", () => {
   it("trava: redução de lotação espera e enxerga ocupação comprometida", async () => {
     const org = await makeOrganizer();
     const event = await makeEvent({ ownerId: org.id, capacity: 2 });
-    await makeTicket(event.id, { status: "confirmed" });
+    // Ingresso confirmado já existente; serve também de modelo para o ingresso que T1 insere.
+    const model = await makeTicket(event.id, { status: "confirmed" });
+    const modelFields = Object.fromEntries(
+      Object.entries(model).filter(([key]) => !COPY_OMIT.has(key)),
+    ) as Omit<Ticket, "id" | "code" | "createdAt" | "updatedAt">;
 
     const order: string[] = [];
     const t1Inserted = deferred();
@@ -200,17 +208,7 @@ describe("serviço de eventos", () => {
 
     const t1 = withEventLock(event.id, async (tx) => {
       await tx.ticket.create({
-        data: {
-          id: newId("tkt"),
-          eventId: event.id,
-          code: randomCode(),
-          status: "pending",
-          pricePaidCents: 10000,
-          channel: "web",
-          buyerEmail: "concorrente@teste.dev",
-          gatewayOutcome: "approved",
-          gatewayRespondAt: new Date(Date.now() + DAY_MS),
-        },
+        data: { ...modelFields, id: newId("tkt"), code: randomCode(), status: "pending" },
       });
       t1Inserted.resolve();
       await releaseT1.promise;
