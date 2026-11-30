@@ -15,10 +15,16 @@ export class EventNotFoundError extends DomainError {
   }
 }
 
-/** Erro de validação com a primeira mensagem por campo (ex.: { email: "Informe um e-mail válido" }). */
+/**
+ * Erro de validação com a mensagem por campo (ex.: { email: "Informe um e-mail válido" }).
+ * `code` opcional permite um código específico (ex.: "senha_curta") para redirecionamentos com ?erro=.
+ */
 export class ValidationError extends DomainError {
-  constructor(public readonly fields: Record<string, string>) {
-    super("validation", Object.values(fields)[0] ?? "Dados inválidos");
+  constructor(
+    public readonly fields: Record<string, string>,
+    code = "validation",
+  ) {
+    super(code, Object.values(fields)[0] ?? "Dados inválidos");
   }
 }
 
