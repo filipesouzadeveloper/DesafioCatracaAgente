@@ -67,7 +67,7 @@ export function updateEvent(ownerId: string, eventId: string, raw: Record<string
   });
 }
 
-/** Publica um rascunho (R02), dentro da trava do evento. Não existe despublicar. */
+/** Publica um rascunho (R02), dentro da trava do evento. A transição é só de ida: não há volta a rascunho. */
 export function publishEvent(ownerId: string, eventId: string): Promise<Event> {
   return withEventLock(eventId, async (tx, locked) => {
     if (locked.ownerId !== ownerId) throw new EventNotFoundError(eventId);
