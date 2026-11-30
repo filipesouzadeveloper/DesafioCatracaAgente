@@ -21,9 +21,9 @@
     "F02": {
       "name": "Gestão de eventos do organizador",
       "wave": 2,
-      "status": "spec_ready",
+      "status": "in_progress",
       "docs": "docs/features/F02-eventos",
-      "branch": null,
+      "branch": "feat/F02-eventos",
       "pr": null,
       "latestReport": null
     },
