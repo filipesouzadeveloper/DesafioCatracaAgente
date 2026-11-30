@@ -33,7 +33,7 @@
       "status": "in_progress",
       "docs": "docs/features/F03-compra",
       "branch": "feat/F03-compra",
-      "pr": null,
+      "pr": "https://github.com/filipesouzadeveloper/DesafioCatracaAgente/pull/2",
       "latestReport": null
     },
     "F04": {
