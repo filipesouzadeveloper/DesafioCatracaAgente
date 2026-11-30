@@ -1,4 +1,4 @@
-import { DomainError } from "../errors";
+import { DomainError } from "@/server/errors";
 import { EVENT_ERROR_MESSAGES } from "./messages";
 
 /** Edição ou publicação de evento cancelado (regra consumida por F07). */

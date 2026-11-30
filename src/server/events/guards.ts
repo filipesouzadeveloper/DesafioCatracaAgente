@@ -1,8 +1,8 @@
 import type { Event } from "@prisma/client";
 import { notFound } from "next/navigation";
 import type { NextRequest, NextResponse } from "next/server";
-import { authorizeRequest, requireOrganizer } from "../auth/guards";
-import type { SessionUser } from "../auth/session";
+import { authorizeRequest, requireOrganizer } from "@/server/auth/guards";
+import type { SessionUser } from "@/server/auth/session";
 import { eventNotFoundResponse } from "./http";
 import { getOwnedEvent } from "./service";
 

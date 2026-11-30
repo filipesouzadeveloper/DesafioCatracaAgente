@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { ValidationError } from "../errors";
-import { redirect303, withQuery } from "../http";
+import { ValidationError } from "@/server/errors";
+import { redirect303, withQuery } from "@/server/http";
 import { CapacityBelowOccupiedError, EventAlreadyPublishedError, EventCancelledError } from "./errors";
 import { EVENT_FIELDS } from "./messages";
 

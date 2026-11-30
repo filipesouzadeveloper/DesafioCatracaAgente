@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { parseLocalDateTime } from "@/lib/time";
-import { ValidationError } from "../errors";
+import { ValidationError } from "@/server/errors";
 import { ERROR_FIELD, EVENT_ERROR_MESSAGES as M, EVENT_FIELDS, type EventErrorCode, type EventField } from "./messages";
 
 export const NAME_MAX = 120;

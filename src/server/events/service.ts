@@ -1,9 +1,9 @@
 import type { Event, EventStatus } from "@prisma/client";
-import { prisma } from "../db";
-import { EventNotFoundError } from "../errors";
-import { withEventLock } from "../event-lock";
-import { newId } from "../ids";
-import { countOccupiedSeats } from "../seats";
+import { prisma } from "@/server/db";
+import { EventNotFoundError } from "@/server/errors";
+import { withEventLock } from "@/server/event-lock";
+import { newId } from "@/server/ids";
+import { countOccupiedSeats } from "@/server/seats";
 import { CapacityBelowOccupiedError, EventAlreadyPublishedError, EventCancelledError } from "./errors";
 import { parseEventInput } from "./schemas";
 
