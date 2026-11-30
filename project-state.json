@@ -21,7 +21,7 @@
     "F02": {
       "name": "Gestão de eventos do organizador",
       "wave": 2,
-      "status": "in_progress",
+      "status": "in_review",
       "docs": "docs/features/F02-eventos",
       "branch": "feat/F02-eventos",
       "pr": "https://github.com/filipesouzadeveloper/DesafioCatracaAgente/pull/3",
