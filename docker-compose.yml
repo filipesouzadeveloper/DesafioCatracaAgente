@@ -1,0 +1,49 @@
+# Ambiente do produto (projeto "catraca"). Suba com ./scripts/up.sh e derrube com ./scripts/down.sh.
+name: catraca
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: catraca
+      POSTGRES_PASSWORD: catraca
+      POSTGRES_DB: catraca
+    volumes:
+      - catraca-db:/var/lib/postgresql/data
+    # Sem porta no host: o banco só é acessível pela rede interna (use `docker compose exec db psql -U catraca`).
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U catraca -d catraca"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    build:
+      context: .
+      target: runner
+    environment:
+      DATABASE_URL: postgresql://catraca:catraca@db:5432/catraca?connection_limit=40&pool_timeout=20
+      PARTNER_API_KEY: ${PARTNER_API_KEY:-catraca-parceiro-dev}
+      # Modo padrão do avaliador: tempos do gateway simulado exatamente como no brief.
+      GATEWAY_DELAY_SCALE: "1"
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    # A imagem slim não tem curl nem wget: o healthcheck usa o fetch nativo do Node.
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+      start_period: 20s
+
+volumes:
+  catraca-db:

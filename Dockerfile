@@ -22,4 +22,4 @@ FROM dev AS runner
 RUN npm run build
 ENV NODE_ENV=production
 EXPOSE 3000
-CMD ["npm", "start", "--", "-H", "0.0.0.0", "-p", "3000"]
+CMD ["sh", "scripts/docker-entrypoint.sh"]
