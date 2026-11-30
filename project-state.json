@@ -21,8 +21,8 @@
     "F02": {
       "name": "Gestão de eventos do organizador",
       "wave": 2,
-      "status": "pending",
-      "docs": null,
+      "status": "spec_ready",
+      "docs": "docs/features/F02-eventos",
       "branch": null,
       "pr": null,
       "latestReport": null
@@ -30,8 +30,8 @@
     "F03": {
       "name": "Motor de compra e gateway simulado",
       "wave": 2,
-      "status": "pending",
-      "docs": null,
+      "status": "spec_ready",
+      "docs": "docs/features/F03-compra",
       "branch": null,
       "pr": null,
       "latestReport": null
