@@ -13,6 +13,7 @@ export default defineConfig({
     // Os testes de integração compartilham o mesmo banco: um arquivo por vez.
     fileParallelism: false,
     reporters: ["verbose"],
+    setupFiles: ["tests/setup.ts"],
     testTimeout: 20000,
     hookTimeout: 30000,
   },

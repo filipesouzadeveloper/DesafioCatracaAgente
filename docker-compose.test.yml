@@ -25,7 +25,8 @@ services:
       GATEWAY_DELAY_SCALE: "0.01"
       PARTNER_API_KEY: test-key
       NODE_ENV: test
+      PRISMA_HIDE_UPDATE_MESSAGE: "1"
     depends_on:
       db-test:
         condition: service_healthy
-    command: ["npm", "run", "gates"]
+    command: ["sh", "-c", "npx prisma migrate deploy && npm run gates"]

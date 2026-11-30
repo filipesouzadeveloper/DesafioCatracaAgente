@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server";
+import { prisma } from "@/server/db";
 
 export const dynamic = "force-dynamic";
 
-// Etapa 1: responde se o servidor está no ar. A checagem do banco entra na Etapa 2.
 export async function GET() {
-  return NextResponse.json({ status: "ok" });
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    return NextResponse.json({ status: "ok" });
+  } catch {
+    return NextResponse.json({ status: "db_unavailable" }, { status: 503 });
+  }
 }
