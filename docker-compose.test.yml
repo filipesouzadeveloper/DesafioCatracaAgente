@@ -1,0 +1,32 @@
+# Ambiente isolado dos gates (projeto "catraca-test"): banco efêmero em tmpfs.
+name: catraca-test
+
+services:
+  db-test:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: catraca
+      POSTGRES_PASSWORD: catraca
+      POSTGRES_DB: catraca_test
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U catraca -d catraca_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  tests:
+    build:
+      context: .
+      target: dev
+    environment:
+      DATABASE_URL: postgresql://catraca:catraca@db-test:5432/catraca_test
+      GATEWAY_DELAY_SCALE: "0.01"
+      PARTNER_API_KEY: test-key
+      NODE_ENV: test
+      PRISMA_HIDE_UPDATE_MESSAGE: "1"
+    depends_on:
+      db-test:
+        condition: service_healthy
+    command: ["sh", "-c", "npx prisma migrate deploy && npm run gates"]

@@ -1,0 +1,76 @@
+{
+  "project": "catraca",
+  "updatedAt": "2026-11-30",
+  "statusLegend": {
+    "pending": "não iniciada",
+    "spec_ready": "spec, plano e contrato prontos",
+    "in_progress": "em implementação",
+    "in_review": "implementada, aguardando avaliação independente aprovada",
+    "done": "relatório de avaliação mais recente aprova todos os itens"
+  },
+  "features": {
+    "F01": {
+      "name": "Fundação e harness",
+      "wave": 1,
+      "status": "done",
+      "docs": "docs/features/F01-fundacao",
+      "branch": "feat/F01-fundacao",
+      "pr": "https://github.com/filipesouzadeveloper/DesafioCatracaAgente/pull/1",
+      "latestReport": "docs/features/F01-fundacao/reports/2026-11-30-eval-01.md"
+    },
+    "F02": {
+      "name": "Gestão de eventos do organizador",
+      "wave": 2,
+      "status": "pending",
+      "docs": null,
+      "branch": null,
+      "pr": null,
+      "latestReport": null
+    },
+    "F03": {
+      "name": "Motor de compra e gateway simulado",
+      "wave": 2,
+      "status": "pending",
+      "docs": null,
+      "branch": null,
+      "pr": null,
+      "latestReport": null
+    },
+    "F04": {
+      "name": "Vitrine e Meus ingressos",
+      "wave": 3,
+      "status": "pending",
+      "docs": null,
+      "branch": null,
+      "pr": null,
+      "latestReport": null
+    },
+    "F05": {
+      "name": "API de parceiros",
+      "wave": 3,
+      "status": "pending",
+      "docs": null,
+      "branch": null,
+      "pr": null,
+      "latestReport": null
+    },
+    "F06": {
+      "name": "Check-in e painel",
+      "wave": 3,
+      "status": "pending",
+      "docs": null,
+      "branch": null,
+      "pr": null,
+      "latestReport": null
+    },
+    "F07": {
+      "name": "Cancelamento de evento",
+      "wave": 4,
+      "status": "pending",
+      "docs": null,
+      "branch": null,
+      "pr": null,
+      "latestReport": null
+    }
+  }
+}
