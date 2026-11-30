@@ -155,6 +155,7 @@ Em alto nível, uma única aplicação web (Next.js, TypeScript, Prisma, Postgre
 - Cálculo de vagas: vagas ocupadas (pendentes + confirmados) e vagas disponíveis (lotação − ocupadas, ou zero se o evento estiver cancelado) por evento (usado por F02, F03)
 - Trava por evento: execução de uma operação dentro de uma transação que bloqueia a linha do evento, serializando compra, edição de lotação e cancelamento (usado por F02, F03)
 - Contas de organizador da seed: organizador A e organizador B (usado por F02)
+- Autenticação, sessão e papéis: usuário logado (id, nome, e-mail e papel organizador ou participante) e bloqueio por papel nas páginas e nas rotas (visitante vai para o login; papel errado recebe acesso negado) (usado por F02, F04)
 
 **Capacidades:**
 - `./scripts/up.sh` executa `docker compose up -d --build --wait` com o nome de projeto fixo `catraca`; o entrypoint aplica as migrações e roda a seed; o healthcheck só fica verde quando `http://localhost:3000` responde `200`.
@@ -189,7 +190,7 @@ Em alto nível, uma única aplicação web (Next.js, TypeScript, Prisma, Postgre
 ### F02. Gestão de eventos do organizador
 
 **Consome:**
-- F01: modelo de dados de usuário e evento, contas de organizador da seed, cálculo de vagas ocupadas, trava por evento
+- F01: modelo de dados de usuário e evento, contas de organizador da seed, cálculo de vagas ocupadas, trava por evento; autenticação, sessão e papéis (usuário logado com papel organizador; bloqueio por papel)
 
 **Provê:**
 - Eventos com id, nome, início, local, lotação, preço em centavos, status (rascunho, publicado ou cancelado) e dono (usado por F04, F05, F06, F07)
@@ -198,7 +199,7 @@ Em alto nível, uma única aplicação web (Next.js, TypeScript, Prisma, Postgre
 
 **Capacidades:**
 - Campos obrigatórios: nome (1–120 caracteres), data e hora de início (`datetime-local`, interpretadas em `America/Sao_Paulo`), local (1–200 caracteres), lotação (inteiro ≥ 1, até 100.000) e preço em reais (> 0, até R$ 100.000,00).
-- O preço aceita os formatos "150", "150,00", "150,5" e "150.00" e é armazenado em centavos (15000); mais de 2 casas decimais é rejeitado.
+- O preço aceita só inteiro ou vírgula decimal ("150", "150,00", "150,5") e é armazenado em centavos (15000); ponto (ex.: "150.00" ou "1.500,00") e mais de 2 casas decimais são rejeitados.
 - A data de início precisa estar no futuro, ao criar e ao editar (R01).
 - Todo evento nasce como rascunho (R02); "Publicar" muda rascunho para publicado; não existe despublicar.
 - Edição de lotação dentro da trava do evento: a nova lotação precisa ser ≥ vagas ocupadas no momento (R03); aumentar é sempre aceito.
@@ -267,6 +268,7 @@ Em alto nível, uma única aplicação web (Next.js, TypeScript, Prisma, Postgre
 ### F04. Vitrine e Meus ingressos
 
 **Consome:**
+- F01: autenticação, sessão e papéis (usuário logado com papel participante: id, nome e e-mail; visitante vai para o login)
 - F02: eventos com id, nome, início, local, preço em centavos, lotação e status
 - F03: serviço de compra (erros `invalid_card`, `event_not_available`, `sold_out`); ingressos do participante com status, código e evento; vagas disponíveis por evento
 
@@ -422,7 +424,7 @@ Em alto nível, uma única aplicação web (Next.js, TypeScript, Prisma, Postgre
 | F01 | Fundação e harness | 1 | Nenhuma |
 | F02 | Gestão de eventos do organizador | 1 | F01 |
 | F03 | Motor de compra e gateway simulado | 1 | F01 |
-| F04 | Vitrine e Meus ingressos | 1 | F02, F03 |
+| F04 | Vitrine e Meus ingressos | 1 | F01, F02, F03 |
 | F05 | API de parceiros | 1 | F02, F03 |
 | F06 | Check-in e painel | 1 | F02, F03 |
 | F07 | Cancelamento de evento | 1 | F02, F03, F04, F05, F06 |
@@ -455,7 +457,8 @@ Features da mesma wave podem ser construídas em paralelo. Uma wave só começa 
 graph TD
   F01[F01 Fundação] --> F02[F02 Eventos]
   F01 --> F03[F03 Compra]
-  F02 --> F04[F04 Vitrine]
+  F01 --> F04[F04 Vitrine]
+  F02 --> F04
   F03 --> F04
   F02 --> F05[F05 API]
   F03 --> F05
@@ -474,7 +477,7 @@ Cada critério tem um ID para ser rastreado nos contratos. As regras do brief (R
 
 ### F01. Fundação e harness
 - [ ] **F01-CA01**: Num clone limpo, `./scripts/up.sh` termina com código 0 e `http://localhost:3000` responde `200`, com a seed carregada, sem nenhum outro passo.
-- [ ] **F01-CA02**: Depois de `./scripts/down.sh`, `docker ps --filter label=com.docker.compose.project=catraca -q` não retorna nada e `curl http://localhost:3000` falha na conexão.
+- [ ] **F01-CA02**: Depois de `./scripts/down.sh`, `docker ps` não lista nenhum container do projeto (`docker ps --filter label=com.docker.compose.project=catraca -q` não retorna nada) e `curl http://localhost:3000` falha na conexão.
 - [ ] **F01-CA03**: Depois de derrubar, `./scripts/up.sh` sobe de novo sem erro, a seed roda de novo sem erro e sem duplicar contas, e as 3 contas da seed continuam entrando.
 - [ ] **F01-CA04**: `./scripts/gates.sh` roda lint, checagem de tipos e testes automatizados (unitários e de integração) e sai com código 0 na main; com um teste quebrado de propósito, sai com código diferente de 0.
 - [ ] **F01-CA05**: O produto sobe e o gateway simulado é usado sem nenhuma variável de chave de pagamento definida; o compose padrão tem `GATEWAY_DELAY_SCALE=1` ou não define a variável.
@@ -488,7 +491,7 @@ Cada critério tem um ID para ser rastreado nos contratos. As regras do brief (R
 ### F02. Gestão de eventos do organizador
 - [ ] **F02-CA01**: O organizador cria um evento com nome, data futura, local, lotação 2 e preço "100,00"; ele aparece em `/organizador` com status Rascunho e preço armazenado de 10000 centavos (R01, R02).
 - [ ] **F02-CA02**: Criar ou editar um evento com data de início no passado (ex.: ontem) é recusado com "A data de início precisa estar no futuro" (R01).
-- [ ] **F02-CA03**: Lotação 0, negativa ou não inteira e preço 0, negativo ou mal formado são recusados com as mensagens de validação; "150" e "150,00" são aceitos como 15000 centavos (R01).
+- [ ] **F02-CA03**: Lotação 0, negativa ou não inteira e preço 0, negativo ou mal formado são recusados com as mensagens de validação; "150" e "150,00" são aceitos como 15000 centavos, e "150.00" é recusado (R01).
 - [ ] **F02-CA04**: "Publicar" muda o evento de rascunho para publicado; não existe ação de despublicar (R02).
 - [ ] **F02-CA05**: Com 2 vagas ocupadas, reduzir a lotação para 1 é recusado com "A lotação não pode ser menor que as vagas ocupadas (2)"; aumentar para 3 é aceito (R03, R05).
 - [ ] **F02-CA06**: Depois de mudar o preço de R$ 100,00 para R$ 150,00, os ingressos já existentes mantêm o preço pago de 10000 centavos (R03).
@@ -569,6 +572,7 @@ Pelo menos um critério por aresta do grafo (Consome → Provê).
 - [ ] **CF-16 (F04 → F07)**: O evento cancelado em F07 sai da vitrine de F04, `/eventos/{id}` mostra "Evento indisponível", e em "Meus ingressos" o ingresso confirmado do participante aparece como **estornado** (R02, R11).
 - [ ] **CF-17 (F05 → F07)**: O evento cancelado em F07 sai de `GET /api/partner/events`, `POST …/purchases` responde `404 event_not_available` e `GET /tickets/{id}` mostra `refunded` para o confirmado e `cancelled` para o pendente em até 10 s (R11).
 - [ ] **CF-18 (F06 → F07)**: Depois do cancelamento de F07, um código confirmado do evento resulta em **Evento cancelado** no check-in de F06, e o painel mostra Confirmados 0, Pendentes 0, Check-ins 0, Vagas disponíveis 0, Receita R$ 0,00 e Estornados 1, com o estorno fora da receita (R05, R10, R11, R12).
+- [ ] **CF-19 (F01 → F04)**: Uma conta criada no `/cadastro` de F01 compra na vitrine de F04, e o ingresso aparece em "Meus ingressos" dessa conta (e não na de outro participante); o visitante que tenta comprar vai para `/entrar` (R06, R09).
 
 ### Rastreabilidade das regras do brief
 
@@ -579,10 +583,10 @@ Pelo menos um critério por aresta do grafo (Consome → Provê).
 | R03 | F02-CA05, F02-CA06, F03-CA01, F06-CA07, CF-01, CF-07, CF-11 |
 | R04 | F02-CA07, CF-10, CF-14 |
 | R05 | F01-CA10, F02-CA05, F03-CA03, F03-CA09, F04-CA01, F05-CA02, F05-CA08, F06-CA06, CF-01, CF-03, CF-06, CF-07, CF-08, CF-18 |
-| R06 | F03-CA01, F03-CA03, F04-CA03, F05-CA03, F05-CA08, CF-05, CF-08 |
+| R06 | F03-CA01, F03-CA03, F04-CA03, F05-CA03, F05-CA08, CF-05, CF-08, CF-19 |
 | R07 | F03-CA03, F03-CA06, F04-CA05, F05-CA04, F05-CA07, F07-CA05, CF-03, CF-06, CF-12 |
 | R08 | F03-CA07, F03-CA08, F03-CA09, F04-CA03, F04-CA04, F05-CA08, CF-05, CF-08, CF-13 |
-| R09 | F03-CA01, F03-CA02, F04-CA03, F04-CA07, CF-05, CF-09 |
+| R09 | F03-CA01, F03-CA02, F04-CA03, F04-CA07, CF-05, CF-09, CF-19 |
 | R10 | F06-CA01 a F06-CA05, CF-10, CF-13, CF-18 |
 | R11 | F03-CA10, F07-CA01 a F07-CA05, CF-14, CF-15, CF-16, CF-17, CF-18 |
 | R12 | F06-CA06, F06-CA07, F06-CA08, CF-11, CF-12, CF-18 |
