@@ -45,5 +45,34 @@ services:
       retries: 40
       start_period: 20s
 
+  # Worker do gateway simulado (F03): aplica as respostas vencidas a ingressos ainda pendentes.
+  # Mesma imagem do app; só sobe depois do app saudável (migrações aplicadas pelo entrypoint do app).
+  worker:
+    build:
+      context: .
+      target: runner
+    command: ["node", "--import", "tsx", "worker/index.ts"]
+    environment:
+      DATABASE_URL: postgresql://catraca:catraca@db:5432/catraca?connection_limit=5&pool_timeout=20
+      # Modo padrão do avaliador: tempos do gateway simulado exatamente como no brief.
+      GATEWAY_DELAY_SCALE: "1"
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+    # Saudável enquanto o heartbeat (gravado a cada ciclo bem-sucedido) tiver menos de 5 s.
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "try{process.exit(Date.now()-require('fs').statSync('/tmp/catraca-worker-heartbeat').mtimeMs<5000?0:1)}catch{process.exit(1)}",
+        ]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+      start_period: 15s
+
 volumes:
   catraca-db:
