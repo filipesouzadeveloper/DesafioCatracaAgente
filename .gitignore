@@ -8,3 +8,4 @@ coverage/
 .DS_Store
 next-env.d.ts
 *.tsbuildinfo
+docker-compose.override.yml
