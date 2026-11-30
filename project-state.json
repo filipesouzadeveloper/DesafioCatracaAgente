@@ -24,7 +24,7 @@
       "status": "in_progress",
       "docs": "docs/features/F02-eventos",
       "branch": "feat/F02-eventos",
-      "pr": null,
+      "pr": "https://github.com/filipesouzadeveloper/DesafioCatracaAgente/pull/3",
       "latestReport": null
     },
     "F03": {

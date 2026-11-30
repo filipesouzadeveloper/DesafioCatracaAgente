@@ -6,9 +6,9 @@ import type { SessionUser } from "../auth/session";
 import { eventNotFoundResponse } from "./http";
 import { getOwnedEvent } from "./service";
 
-/** Caminho da página de gestão de um evento. */
+/** Caminho da página de gestão de um evento (id codificado: um id vindo da URL nunca quebra o Location). */
 export function eventManagePath(eventId: string): string {
-  return `/organizador/eventos/${eventId}`;
+  return `/organizador/eventos/${encodeURIComponent(eventId)}`;
 }
 
 /**
