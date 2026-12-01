@@ -48,7 +48,7 @@
     "F05": {
       "name": "API de parceiros",
       "wave": 3,
-      "status": "in_progress",
+      "status": "in_review",
       "docs": "docs/features/F05-api-parceiros",
       "branch": "feat/F05-api-parceiros",
       "pr": "https://github.com/filipesouzadeveloper/DesafioCatracaAgente/pull/5",
