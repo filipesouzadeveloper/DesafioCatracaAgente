@@ -48,9 +48,9 @@
     "F05": {
       "name": "API de parceiros",
       "wave": 3,
-      "status": "spec_ready",
+      "status": "in_progress",
       "docs": "docs/features/F05-api-parceiros",
-      "branch": null,
+      "branch": "feat/F05-api-parceiros",
       "pr": null,
       "latestReport": null
     },
