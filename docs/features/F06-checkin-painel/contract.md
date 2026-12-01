@@ -108,7 +108,7 @@ grep -oE 'id="(checkin|painel)"' /tmp/f06.html | sort -u
 grep -oE '>(Check-in|Painel|Código do ingresso|Validar)<' /tmp/f06.html | sort -u
 grep -oE "action=\"/organizador/eventos/$E1/checkin\"|name=\"code\"" /tmp/f06.html | sort -u
 grep -oE '<dt>[^<]+</dt>' /tmp/f06.html
-grep -o 'Disponível em breve' /tmp/f06.html | wc -l
+grep -o '<p>Disponível em breve\.</p>' /tmp/f06.html | wc -l
 grep -c 'data-checkin-resultado' /tmp/f06.html
 painel jar_a "$E1"
 req jar_a "/organizador/eventos/$E1/checkin"
@@ -119,7 +119,7 @@ Esperado:
 - a publicação responde `303 /organizador/eventos/<E1>?ok=publicado`; a gestão responde `200`;
 - `id="checkin"` e `id="painel"`; os textos `>Check-in<`, `>Código do ingresso<`, `>Painel<` e `>Validar<`; o form aponta para `/organizador/eventos/<E1>/checkin` e tem `name="code"`;
 - exatamente 6 linhas `<dt>`, nesta ordem: `Confirmados`, `Pendentes`, `Check-ins`, `Vagas disponíveis`, `Receita`, `Estornados`;
-- `Disponível em breve` aparece **1** vez (só na área de Cancelamento, que é da F07); sem resultado na URL, `data-checkin-resultado` aparece `0` vezes;
+- `<p>Disponível em breve.</p>` aparece **1** vez (só na área de Cancelamento, que é da F07). A contagem procura o `<p>` do HTML porque o Next embute no mesmo documento o payload RSC (`self.__next_f.push(...)`), que repete o texto `Disponível em breve.` sem a tag; contar a string solta daria 2 sem que haja duas áreas provisórias na página; sem resultado na URL, `data-checkin-resultado` aparece `0` vezes;
 - `painel` publicado: `confirmados=0 pendentes=0 checkins=0 vagas=2 receita=R$ 0,00 estornados=0`;
 - `GET …/checkin` do dono responde `303 /organizador/eventos/<E1>`.
 
@@ -305,7 +305,7 @@ W1=$(comprar "$E5" participante@catraca.dev 4000000000000001 web "$P"); W2=$(com
 cli rajada --evento "$E5" --compras 30 --cartao 4000000000000001; t0=$(date +%s)
 for i in $(seq 1 40); do p=$(painel jar_a "$E5"); case "$p" in "confirmados=5 pendentes=0 "*) break;; esac; sleep 0.25; done
 echo "$p | $(( $(date +%s) - t0 ))s"
-sql "select channel, status, count(*) from tickets where event_id='$E5' group by channel, status order by channel"
+sql "select channel, status, count(*) from tickets where event_id='$E5' group by channel, status order by channel::text, status::text"
 ```
 Esperado:
 - a rajada de E4 contém `"compras":30,"sucesso":5,"sold_out":25,"outros":0,"capacity":5,"occupied":5`;
@@ -372,10 +372,10 @@ O avaliador confere na saída verbose de C02 que os testes abaixo existem e pass
 - `tests/integration/checkin.routes.test.ts`: 303 com `?checkin=<resultado>` para o dono; `evento_cancelado`; 404 "Evento não encontrado" para outro organizador e evento inexistente, sem marcar; 403 para participante; 303 `/entrar?next=…` para visitante; `GET`; `Location` relativo com host `0.0.0.0`.
 - `tests/integration/dashboard.service.test.ts`: definições de R12 com todos os status (CA06); estornados, recusados e cancelados fora da receita (CA08); evento cancelado zerado com estornos (lado provedor de CF-18); preço mudado por `updateEvent` da F02 entre compras de `purchaseTicket` → 35000 centavos e "R$ 350,00" (CA07, CF-11); dois canais + rajada de 30 e rajada pura em lotação 5 → `confirmed 5`, `available 0` (CF-12); snapshot consistente.
 ```bash
-grep -nE "purchaseTicket|applyDueGatewayResponses|updateEvent|makeTicket" tests/integration/checkin.service.test.ts tests/integration/dashboard.service.test.ts | head -12
+grep -ohE "purchaseTicket|applyDueGatewayResponses|updateEvent|makeTicket" tests/integration/checkin.service.test.ts tests/integration/dashboard.service.test.ts | sort -u
 grep -rnE "INSERT INTO tickets|insert into tickets" tests/unit/checkin-*.test.ts tests/unit/dashboard-*.test.ts tests/integration/checkin.*.test.ts tests/integration/dashboard.*.test.ts; echo "--"
 ```
-Esperado: a primeira busca mostra `purchaseTicket`, `applyDueGatewayResponses`, `updateEvent` e `makeTicket`; a segunda é vazia (ingressos só por `purchaseTicket` ou pela fábrica `makeTicket`).
+Esperado: a primeira busca imprime exatamente as 4 palavras: `applyDueGatewayResponses`, `makeTicket`, `purchaseTicket` e `updateEvent`; a segunda é vazia (ingressos só por `purchaseTicket` ou pela fábrica `makeTicket`).
 
 ### Encerramento
 
