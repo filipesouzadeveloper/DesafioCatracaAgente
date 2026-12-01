@@ -60,7 +60,7 @@
       "status": "in_progress",
       "docs": "docs/features/F06-checkin-painel",
       "branch": "feat/F06-checkin-painel",
-      "pr": null,
+      "pr": "https://github.com/filipesouzadeveloper/DesafioCatracaAgente/pull/6",
       "latestReport": null
     },
     "F07": {
