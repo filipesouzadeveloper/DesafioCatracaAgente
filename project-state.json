@@ -30,11 +30,11 @@
     "F03": {
       "name": "Motor de compra e gateway simulado",
       "wave": 2,
-      "status": "in_review",
+      "status": "done",
       "docs": "docs/features/F03-compra",
       "branch": "feat/F03-compra",
       "pr": "https://github.com/filipesouzadeveloper/DesafioCatracaAgente/pull/2",
-      "latestReport": null
+      "latestReport": "docs/features/F03-compra/reports/2026-11-30-eval-01.md"
     },
     "F04": {
       "name": "Vitrine e Meus ingressos",
