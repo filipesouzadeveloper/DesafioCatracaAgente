@@ -39,8 +39,8 @@
     "F04": {
       "name": "Vitrine e Meus ingressos",
       "wave": 3,
-      "status": "pending",
-      "docs": null,
+      "status": "spec_ready",
+      "docs": "docs/features/F04-vitrine",
       "branch": null,
       "pr": null,
       "latestReport": null
@@ -48,8 +48,8 @@
     "F05": {
       "name": "API de parceiros",
       "wave": 3,
-      "status": "pending",
-      "docs": null,
+      "status": "spec_ready",
+      "docs": "docs/features/F05-api-parceiros",
       "branch": null,
       "pr": null,
       "latestReport": null
@@ -57,8 +57,8 @@
     "F06": {
       "name": "Check-in e painel",
       "wave": 3,
-      "status": "pending",
-      "docs": null,
+      "status": "spec_ready",
+      "docs": "docs/features/F06-checkin-painel",
       "branch": null,
       "pr": null,
       "latestReport": null
@@ -70,7 +70,8 @@
       "docs": null,
       "branch": null,
       "pr": null,
-      "latestReport": null
+      "latestReport": null,
+      "notes": "O contrato do F07 deve verificar separadamente a vitrine (CF-16, F04) e a API de parceiros (CF-17, F05): a consulta 'eventos à venda' existe em dois módulos (src/server/storefront e src/server/partner), ambos filtrando só PUBLISHED e calculando vagas por seats.ts."
     }
   }
 }
