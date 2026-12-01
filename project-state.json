@@ -21,11 +21,11 @@
     "F02": {
       "name": "Gestão de eventos do organizador",
       "wave": 2,
-      "status": "in_review",
+      "status": "done",
       "docs": "docs/features/F02-eventos",
       "branch": "feat/F02-eventos",
       "pr": "https://github.com/filipesouzadeveloper/DesafioCatracaAgente/pull/3",
-      "latestReport": null
+      "latestReport": "docs/features/F02-eventos/reports/2026-11-30-eval-02.md"
     },
     "F03": {
       "name": "Motor de compra e gateway simulado",
