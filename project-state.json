@@ -51,7 +51,7 @@
       "status": "in_progress",
       "docs": "docs/features/F05-api-parceiros",
       "branch": "feat/F05-api-parceiros",
-      "pr": null,
+      "pr": "https://github.com/filipesouzadeveloper/DesafioCatracaAgente/pull/5",
       "latestReport": null
     },
     "F06": {

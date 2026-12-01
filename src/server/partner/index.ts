@@ -3,3 +3,5 @@ export { partnerRoute, partnerJson, partnerError, mapPurchaseError, PARTNER_ERRO
 export type { PartnerErrorCode } from "./http";
 export { parsePartnerPurchaseBody, MAX_BODY_BYTES } from "./schemas";
 export type { PartnerPurchaseBody, ParsedPurchaseBody } from "./schemas";
+export { listEventsForSale, purchaseAsPartner, getPartnerTicket } from "./service";
+export type { PartnerEvent, PartnerPurchase, PartnerTicket } from "./service";
