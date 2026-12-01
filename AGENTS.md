@@ -52,6 +52,7 @@ docker compose -f docker-compose.test.yml down -v
 - Cada feature é implementada na branch `feat/FXX-<nome>`, com um commit por etapa do `plan.md`, e integrada por **PR aberto como rascunho** (`gh pr create --draft`).
 - **Rode os gates ao fim de cada etapa** (`./scripts/gates.sh`) e mostre a saída.
 - **Em worktrees paralelas, rode os gates com `GATES_PROJECT=catraca-test-<feature>`** (ex.: `GATES_PROJECT=catraca-test-f02 ./scripts/gates.sh`). **Só uma worktree sobe o produto (`up.sh`) por vez**, porque o projeto `catraca` e a porta 3000 são compartilhados: antes de subir, confira `docker ps` e combine com o usuário. Antes de dar uma feature como pronta, rode de verdade `./scripts/up.sh`, `./scripts/down.sh` e `./scripts/gates.sh`.
+- **Depois que a implementação de uma feature começa, qualquer mudança no `contract.md` precisa de autorização do usuário antes do commit** e é listada no corpo do PR com o commit e o motivo (se veio de uma avaliação reprovada, registre o histórico: eval reprovado → correção → nova avaliação).
 - **Quem implementou não avalia.** A avaliação é feita por um subagente novo (contexto vazio) ou por outra sessão, que recebe **só** o caminho do `contract.md` e o hash do commit.
 - **Relatórios imutáveis:** cada avaliação gera um arquivo novo em `docs/features/FXX-*/reports/AAAA-MM-DD-eval-NN.md`, commitado sozinho e nunca editado. Item reprovado volta para correção e gera um relatório novo.
 - `project-state.json` é a memória do projeto: atualize a cada mudança de status. Uma feature só vai para `done` quando o relatório mais recente aprova todos os itens; antes disso fica `in_review`.
@@ -64,7 +65,10 @@ docker compose -f docker-compose.test.yml down -v
 - **Mutações da UI seguem o padrão PRG:** formulário HTML nativo (`method="post"`) → Route Handler → `redirect303(path)` ([src/server/http.ts](src/server/http.ts)) com **`Location` relativo** (ex.: `/organizador`). Nunca use `NextResponse.redirect` nem URL montada a partir de `req.url`: com `next start -H 0.0.0.0` o host sai como `0.0.0.0`. Erros voltam por query string (`?erro=<código>`).
 - Autorização: páginas usam `requireOrganizer` / `requireParticipant` / `getCurrentUser`; Route Handlers usam `authorizeRequest(req, papel)` ([src/server/auth/guards.ts](src/server/auth/guards.ts)). Evento de outro organizador responde como inexistente (404).
 - O compose oficial fixa `GATEWAY_DELAY_SCALE: "1"` (modo do avaliador). Para rodar o produto com atrasos curtos localmente, use um `docker-compose.override.yml` (ignorado pelo git); nunca altere o compose oficial para isso. Os gates já usam `0.01`.
-- Datas no fuso fixo `America/Sao_Paulo` (−03:00) via [src/lib/time.ts](src/lib/time.ts); dinheiro em centavos, exibido com `formatBRL` ([src/lib/format.ts](src/lib/format.ts)).
+- **Comandos de verificação nos contratos** (lições das emendas de contrato da Wave 3):
+  - **Payload RSC:** o Next repete o texto renderizado dentro de `self.__next_f.push(...)` no mesmo HTML. Conte a tag HTML (ex.: `grep -o '<p>Texto\.</p>'`) ou exija só presença; nunca a contagem da string solta.
+  - **Ordenação de enum:** `order by` numa coluna enum do Postgres segue a ordem de declaração do enum, não a alfabética. Use `order by coluna::text`.
+  - **Não corte a saída** com `head -N` quando o esperado depende de linhas de vários arquivos (causou a reprovação do C17 da F06); prefira `grep -oh … | sort -u` ou `grep -c` por arquivo.- Datas no fuso fixo `America/Sao_Paulo` (−03:00) via [src/lib/time.ts](src/lib/time.ts); dinheiro em centavos, exibido com `formatBRL` ([src/lib/format.ts](src/lib/format.ts)).
 
 ## Convenções de código
 

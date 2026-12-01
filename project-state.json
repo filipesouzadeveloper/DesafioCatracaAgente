@@ -71,7 +71,7 @@
       "branch": null,
       "pr": null,
       "latestReport": null,
-      "notes": "O contrato do F07 deve verificar separadamente a vitrine (CF-16, F04) e a API de parceiros (CF-17, F05): a consulta 'eventos à venda' existe em dois módulos (src/server/storefront e src/server/partner), ambos filtrando só PUBLISHED e calculando vagas por seats.ts."
+      "notes": "O contrato do F07 deve verificar separadamente a vitrine (CF-16, F04) e a API de parceiros (CF-17, F05): a consulta 'eventos à venda' existe em dois módulos (src/server/storefront e src/server/partner), ambos filtrando só PUBLISHED e calculando vagas por seats.ts. Também deve cobrir, com teste automatizado e item de contrato, o fluxo real check-in (F06) → GET /api/partner/tickets/{id} (F05) devolvendo \"checkedIn\": true: hoje os gates só verificam checkedIn true com ingresso criado já marcado pela fábrica makeTicket (tests/integration/partner.tickets.test.ts), porque F05 e F06 foram feitas em paralelo; o checkInTicket nunca é exercitado junto da API de parceiros."
     }
   }
 }
