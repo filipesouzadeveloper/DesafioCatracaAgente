@@ -48,11 +48,11 @@
     "F05": {
       "name": "API de parceiros",
       "wave": 3,
-      "status": "spec_ready",
+      "status": "done",
       "docs": "docs/features/F05-api-parceiros",
-      "branch": null,
-      "pr": null,
-      "latestReport": null
+      "branch": "feat/F05-api-parceiros",
+      "pr": "https://github.com/filipesouzadeveloper/DesafioCatracaAgente/pull/5",
+      "latestReport": "docs/features/F05-api-parceiros/reports/2026-12-01-eval-01.md"
     },
     "F06": {
       "name": "Check-in e painel",
