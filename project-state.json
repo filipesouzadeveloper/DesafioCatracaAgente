@@ -57,11 +57,11 @@
     "F06": {
       "name": "Check-in e painel",
       "wave": 3,
-      "status": "in_review",
+      "status": "done",
       "docs": "docs/features/F06-checkin-painel",
       "branch": "feat/F06-checkin-painel",
       "pr": "https://github.com/filipesouzadeveloper/DesafioCatracaAgente/pull/6",
-      "latestReport": null
+      "latestReport": "docs/features/F06-checkin-painel/reports/2026-12-01-eval-02.md"
     },
     "F07": {
       "name": "Cancelamento de evento",
