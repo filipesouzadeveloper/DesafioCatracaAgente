@@ -68,7 +68,8 @@ docker compose -f docker-compose.test.yml down -v
 - **Comandos de verificação nos contratos** (lições das emendas de contrato da Wave 3):
   - **Payload RSC:** o Next repete o texto renderizado dentro de `self.__next_f.push(...)` no mesmo HTML. Conte a tag HTML (ex.: `grep -o '<p>Texto\.</p>'`) ou exija só presença; nunca a contagem da string solta.
   - **Ordenação de enum:** `order by` numa coluna enum do Postgres segue a ordem de declaração do enum, não a alfabética. Use `order by coluna::text`.
-  - **Não corte a saída** com `head -N` quando o esperado depende de linhas de vários arquivos (causou a reprovação do C17 da F06); prefira `grep -oh … | sort -u` ou `grep -c` por arquivo.- Datas no fuso fixo `America/Sao_Paulo` (−03:00) via [src/lib/time.ts](src/lib/time.ts); dinheiro em centavos, exibido com `formatBRL` ([src/lib/format.ts](src/lib/format.ts)).
+  - **Não corte a saída** com `head -N` quando o esperado depende de linhas de vários arquivos (causou a reprovação do C17 da F06); prefira `grep -oh … | sort -u` ou `grep -c` por arquivo.
+- Datas no fuso fixo `America/Sao_Paulo` (−03:00) via [src/lib/time.ts](src/lib/time.ts); dinheiro em centavos, exibido com `formatBRL` ([src/lib/format.ts](src/lib/format.ts)).
 
 ## Convenções de código
 
