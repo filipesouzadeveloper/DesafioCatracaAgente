@@ -291,7 +291,7 @@ Esperado:
 - `303 /organizador/eventos/<E4>?cancelamento=ok`;
 - a contagem lida logo depois da resposta do cancelamento é `0`;
 - a rajada mostra `"compras":200`, `"sold_out":0`, `"occupied":0`, e `sucesso` + `outros` = 200 (as compras posteriores ao cancelamento falham com `event_not_available`, contadas em `outros`);
-- o banco mostra só a linha `cancelled|<n>` com `<n>` igual a `sucesso` (ou nenhuma linha, se `sucesso` = 0);
+- o banco mostra apenas linhas `cancelled` e/ou `refunded`, cuja soma é igual a `sucesso` (nenhuma linha `pending` ou `confirmed`; nenhuma linha, se `sucesso` = 0). Um ingresso aprovado pelo gateway antes do cancelamento (cartão `…0001`, 2–5 s) termina `refunded`, o que é correto;
 - a contagem final, depois de o worker ter tido tempo de responder, continua `0`.
 
 A ordem exata entre compras e cancelamento depende do tempo real; a prova determinística da intercalação é o C03.
