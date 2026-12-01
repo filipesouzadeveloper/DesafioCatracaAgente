@@ -39,10 +39,10 @@
     "F04": {
       "name": "Vitrine e Meus ingressos",
       "wave": 3,
-      "status": "spec_ready",
+      "status": "in_review",
       "docs": "docs/features/F04-vitrine",
-      "branch": null,
-      "pr": null,
+      "branch": "feat/F04-vitrine",
+      "pr": "https://github.com/filipesouzadeveloper/DesafioCatracaAgente/pull/4",
       "latestReport": null
     },
     "F05": {
