@@ -66,8 +66,8 @@
     "F07": {
       "name": "Cancelamento de evento",
       "wave": 4,
-      "status": "pending",
-      "docs": null,
+      "status": "spec_ready",
+      "docs": "docs/features/F07-cancelamento",
       "branch": null,
       "pr": null,
       "latestReport": null,
