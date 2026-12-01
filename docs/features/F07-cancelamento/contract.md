@@ -7,6 +7,7 @@ O F07 é exercitado no ambiente real (modo padrão, `GATEWAY_DELAY_SCALE=1`) e j
 **Convenções dos comandos** (lições da Wave 3, registradas no AGENTS.md):
 - O Next repete o texto renderizado dentro de `self.__next_f.push(...)` no mesmo HTML. Por isso o HTML é salvo **numa linha só** e os itens usam `grep -c` (presença: `1` ou `0`) ou a tag inteira; nunca a contagem de uma string solta.
 - Consultas que ordenam por coluna enum usam `::text`.
+- O React 19 (inclusive o embutido no Next 15) sempre escreve `<form action="…" method="…">`, com `action` antes de `method`, qualquer que seja a ordem no JSX. As buscas pela tag `<form>` seguem essa ordem.
 - Nenhum comando corta a saída com `head -N` quando o esperado depende de vários arquivos.
 
 ## Pré-requisitos de ambiente
@@ -153,10 +154,10 @@ Esperado:
 pagina jar_a "/organizador/eventos/$E2"
 echo "rascunho: $(tem 'O cancelamento fica disponível depois que o evento for publicado.') $(tem 'Cancelar evento</button>') $(tem "action=\"/organizador/eventos/$E2/cancelar\"")"
 pagina jar_a "/organizador/eventos/$E1"
-echo "publicado: $(tem '<section id="cancelamento">') $(tem 'Cancelar evento</button>') $(tem "<form method=\"get\" action=\"/organizador/eventos/$E1\"") $(tem 'name="cancelar"') $(tem 'value="confirmar"') $(tem 'data-cancelamento-confirmacao') $(tem "action=\"/organizador/eventos/$E1/cancelar\"") $(tem "action=\"/organizador/eventos/$E1/editar\"")"
+echo "publicado: $(tem '<section id="cancelamento">') $(tem 'Cancelar evento</button>') $(tem "<form action=\"/organizador/eventos/$E1\" method=\"get\"") $(tem 'name="cancelar"') $(tem 'value="confirmar"') $(tem 'data-cancelamento-confirmacao') $(tem "action=\"/organizador/eventos/$E1/cancelar\"") $(tem "action=\"/organizador/eventos/$E1/editar\"")"
 S0=$(snap "$E1")
 pagina jar_a "/organizador/eventos/$E1?cancelar=confirmar"
-echo "confirmação: $(tem '<p role="alert" data-cancelamento-confirmacao="">Esta ação é irreversível. Confirmar cancelamento?</p>') $(tem "<form method=\"post\" action=\"/organizador/eventos/$E1/cancelar\"") $(tem 'Confirmar cancelamento</button>') $(tem "href=\"/organizador/eventos/$E1\">Voltar</a>")"
+echo "confirmação: $(tem '<p role="alert" data-cancelamento-confirmacao="">Esta ação é irreversível. Confirmar cancelamento?</p>') $(tem "<form action=\"/organizador/eventos/$E1/cancelar\" method=\"post\"") $(tem 'Confirmar cancelamento</button>') $(tem "href=\"/organizador/eventos/$E1\">Voltar</a>")"
 [ "$S0" = "$(snap "$E1")" ] && echo "nada mudou"
 ```
 Esperado:
