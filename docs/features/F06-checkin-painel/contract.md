@@ -108,7 +108,7 @@ grep -oE 'id="(checkin|painel)"' /tmp/f06.html | sort -u
 grep -oE '>(Check-in|Painel|Código do ingresso|Validar)<' /tmp/f06.html | sort -u
 grep -oE "action=\"/organizador/eventos/$E1/checkin\"|name=\"code\"" /tmp/f06.html | sort -u
 grep -oE '<dt>[^<]+</dt>' /tmp/f06.html
-grep -o 'Disponível em breve' /tmp/f06.html | wc -l
+grep -o '<p>Disponível em breve\.</p>' /tmp/f06.html | wc -l
 grep -c 'data-checkin-resultado' /tmp/f06.html
 painel jar_a "$E1"
 req jar_a "/organizador/eventos/$E1/checkin"
@@ -119,7 +119,7 @@ Esperado:
 - a publicação responde `303 /organizador/eventos/<E1>?ok=publicado`; a gestão responde `200`;
 - `id="checkin"` e `id="painel"`; os textos `>Check-in<`, `>Código do ingresso<`, `>Painel<` e `>Validar<`; o form aponta para `/organizador/eventos/<E1>/checkin` e tem `name="code"`;
 - exatamente 6 linhas `<dt>`, nesta ordem: `Confirmados`, `Pendentes`, `Check-ins`, `Vagas disponíveis`, `Receita`, `Estornados`;
-- `Disponível em breve` aparece **1** vez (só na área de Cancelamento, que é da F07); sem resultado na URL, `data-checkin-resultado` aparece `0` vezes;
+- `<p>Disponível em breve.</p>` aparece **1** vez (só na área de Cancelamento, que é da F07). A contagem procura o `<p>` do HTML porque o Next embute no mesmo documento o payload RSC (`self.__next_f.push(...)`), que repete o texto `Disponível em breve.` sem a tag; contar a string solta daria 2 sem que haja duas áreas provisórias na página; sem resultado na URL, `data-checkin-resultado` aparece `0` vezes;
 - `painel` publicado: `confirmados=0 pendentes=0 checkins=0 vagas=2 receita=R$ 0,00 estornados=0`;
 - `GET …/checkin` do dono responde `303 /organizador/eventos/<E1>`.
 
