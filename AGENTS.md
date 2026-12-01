@@ -19,6 +19,16 @@ Este é o ponto de partida de qualquer agente (implementador ou avaliador) que t
 
 Para inspecionar o banco do produto: `docker compose exec db psql -U catraca -d catraca`.
 
+O `up.sh` sobe também o serviço **`worker`** (F03, mesma imagem do app), que aplica as respostas do gateway simulado a cada 250 ms; ele só fica saudável depois de gravar o heartbeat. Logs: `docker compose logs worker` (`worker do gateway iniciado (intervalo 250 ms, escala 1)` na partida e uma linha por ciclo que alterou ingressos).
+
+Para comprar e inspecionar ingressos sem tela nem API, use o utilitário de compra do F03 (uma linha JSON por chamada; exit 0 sucesso, 2 erro de domínio, 1 uso incorreto):
+```bash
+docker compose exec -T app npx tsx scripts/compra.ts comprar --evento <id> --email <e-mail> --cartao <16 dígitos> [--canal web|partner] [--participante <usr_id>]
+docker compose exec -T app npx tsx scripts/compra.ts ingresso --id <tkt_id>
+docker compose exec -T app npx tsx scripts/compra.ts vagas --evento <id>
+docker compose exec -T app npx tsx scripts/compra.ts rajada --evento <id> [--compras 30] [--cartao 4000000000000001]
+```
+
 Para criar uma migração nova (o schema é completo desde o F01; evite se puder):
 ```bash
 docker compose -f docker-compose.test.yml up -d --wait db-test
@@ -50,6 +60,7 @@ docker compose -f docker-compose.test.yml down -v
 - **Toda página ou rota que lê o banco declara `export const dynamic = 'force-dynamic'`.** O `next build` roda no build da imagem, sem banco.
 - **Toda operação que pode ocupar vagas, ou que decide com base nelas, usa `withEventLock`** ([src/server/event-lock.ts](src/server/event-lock.ts)) e calcula as vagas com `countOccupiedSeats(tx, …)` dentro da mesma transação. Isso vale para compra, edição de lotação, publicação e cancelamento, e é o que garante R07. Única exceção: o worker do gateway (F03), que nunca aumenta a ocupação e só aplica um `UPDATE … WHERE status = 'pending'` atômico; o lock de linha do Postgres faz esse `UPDATE` esperar um cancelamento em andamento e deixar de casar com ingressos `cancelled`/`refunded` (R11).
 - A regra de vagas (R05) existe só em [src/server/seats.ts](src/server/seats.ts): ocupadas = `pending` + `confirmed`; disponíveis = lotação − ocupadas, ou 0 em evento cancelado. Não recalcule em outro lugar.
+- **Toda compra passa por `purchaseTicket`** (importado de `@/server/purchase`, que também expõe os erros `invalid_card`/`event_not_available`/`sold_out` e as consultas `getTicket`/`listEventTickets`/`listUserTickets`). Nunca insira ingressos por conta própria: o serviço já valida o cartão, usa `withEventLock` + `countOccupiedSeats`, congela o preço e gera o código único. O status `pending` → `confirmed`/`declined` é responsabilidade exclusiva do `worker`.
 - **Mutações da UI seguem o padrão PRG:** formulário HTML nativo (`method="post"`) → Route Handler → `redirect303(path)` ([src/server/http.ts](src/server/http.ts)) com **`Location` relativo** (ex.: `/organizador`). Nunca use `NextResponse.redirect` nem URL montada a partir de `req.url`: com `next start -H 0.0.0.0` o host sai como `0.0.0.0`. Erros voltam por query string (`?erro=<código>`).
 - Autorização: páginas usam `requireOrganizer` / `requireParticipant` / `getCurrentUser`; Route Handlers usam `authorizeRequest(req, papel)` ([src/server/auth/guards.ts](src/server/auth/guards.ts)). Evento de outro organizador responde como inexistente (404).
 - O compose oficial fixa `GATEWAY_DELAY_SCALE: "1"` (modo do avaliador). Para rodar o produto com atrasos curtos localmente, use um `docker-compose.override.yml` (ignorado pelo git); nunca altere o compose oficial para isso. Os gates já usam `0.01`.
