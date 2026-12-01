@@ -372,10 +372,10 @@ O avaliador confere na saída verbose de C02 que os testes abaixo existem e pass
 - `tests/integration/checkin.routes.test.ts`: 303 com `?checkin=<resultado>` para o dono; `evento_cancelado`; 404 "Evento não encontrado" para outro organizador e evento inexistente, sem marcar; 403 para participante; 303 `/entrar?next=…` para visitante; `GET`; `Location` relativo com host `0.0.0.0`.
 - `tests/integration/dashboard.service.test.ts`: definições de R12 com todos os status (CA06); estornados, recusados e cancelados fora da receita (CA08); evento cancelado zerado com estornos (lado provedor de CF-18); preço mudado por `updateEvent` da F02 entre compras de `purchaseTicket` → 35000 centavos e "R$ 350,00" (CA07, CF-11); dois canais + rajada de 30 e rajada pura em lotação 5 → `confirmed 5`, `available 0` (CF-12); snapshot consistente.
 ```bash
-grep -nE "purchaseTicket|applyDueGatewayResponses|updateEvent|makeTicket" tests/integration/checkin.service.test.ts tests/integration/dashboard.service.test.ts | head -12
+grep -ohE "purchaseTicket|applyDueGatewayResponses|updateEvent|makeTicket" tests/integration/checkin.service.test.ts tests/integration/dashboard.service.test.ts | sort -u
 grep -rnE "INSERT INTO tickets|insert into tickets" tests/unit/checkin-*.test.ts tests/unit/dashboard-*.test.ts tests/integration/checkin.*.test.ts tests/integration/dashboard.*.test.ts; echo "--"
 ```
-Esperado: a primeira busca mostra `purchaseTicket`, `applyDueGatewayResponses`, `updateEvent` e `makeTicket`; a segunda é vazia (ingressos só por `purchaseTicket` ou pela fábrica `makeTicket`).
+Esperado: a primeira busca imprime exatamente as 4 palavras: `applyDueGatewayResponses`, `makeTicket`, `purchaseTicket` e `updateEvent`; a segunda é vazia (ingressos só por `purchaseTicket` ou pela fábrica `makeTicket`).
 
 ### Encerramento
 
