@@ -21,7 +21,7 @@ services:
       context: .
       target: dev
     environment:
-      DATABASE_URL: postgresql://catraca:catraca@db-test:5432/catraca_test
+      DATABASE_URL: postgresql://catraca:catraca@db-test:5432/catraca_test?connection_limit=40&pool_timeout=20
       GATEWAY_DELAY_SCALE: "0.01"
       PARTNER_API_KEY: test-key
       NODE_ENV: test
