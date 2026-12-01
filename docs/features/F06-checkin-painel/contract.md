@@ -305,7 +305,7 @@ W1=$(comprar "$E5" participante@catraca.dev 4000000000000001 web "$P"); W2=$(com
 cli rajada --evento "$E5" --compras 30 --cartao 4000000000000001; t0=$(date +%s)
 for i in $(seq 1 40); do p=$(painel jar_a "$E5"); case "$p" in "confirmados=5 pendentes=0 "*) break;; esac; sleep 0.25; done
 echo "$p | $(( $(date +%s) - t0 ))s"
-sql "select channel, status, count(*) from tickets where event_id='$E5' group by channel, status order by channel"
+sql "select channel, status, count(*) from tickets where event_id='$E5' group by channel, status order by channel::text, status::text"
 ```
 Esperado:
 - a rajada de E4 contém `"compras":30,"sucesso":5,"sold_out":25,"outros":0,"capacity":5,"occupied":5`;
