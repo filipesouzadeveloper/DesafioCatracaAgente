@@ -57,9 +57,9 @@
     "F06": {
       "name": "Check-in e painel",
       "wave": 3,
-      "status": "spec_ready",
+      "status": "in_progress",
       "docs": "docs/features/F06-checkin-painel",
-      "branch": null,
+      "branch": "feat/F06-checkin-painel",
       "pr": null,
       "latestReport": null
     },
