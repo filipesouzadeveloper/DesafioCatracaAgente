@@ -45,6 +45,8 @@ cancelar_sql() { sql "update events set status='CANCELLED', cancelled_at=now(), 
 
 O `grep -c` conta linhas; como `/tmp/f04.html` é uma linha só, ele imprime `1` (presente) ou `0` (ausente). Códigos de ingresso usam o alfabeto `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`.
 
+O Next repete o texto renderizado no payload RSC da própria página (`self.__next_f.push(...)` dentro de `<script>`), então uma mesma frase pode aparecer mais de uma vez no HTML. Nos comandos com `grep -o`, o que vale é a **presença** da frase esperada, não o número de linhas impresso (ex.: `Vagas disponíveis: 1` impresso duas vezes conta como presente). Os comandos com `grep -c` não são afetados, porque `/tmp/f04.html` é uma linha só.
+
 ## Pré-requisitos de ambiente
 
 - **P1.** Host com Linux, macOS ou WSL, Docker com Compose v2.20+, Git, bash, curl, `awk`, `sed`, `grep`, `find`, `xargs` e `diff`. Node **não** é necessário no host.
@@ -218,7 +220,7 @@ comprar jar_p "$E1" 4000000000000001
 pagina jar_p "/eventos/$E1?erro=sold_out"; grep -c 'Ingressos esgotados' /tmp/f04.html; grep -c "action=\"/eventos/$E1/comprar\"" /tmp/f04.html; grep -o 'Vagas disponíveis: 0' /tmp/f04.html
 pagina jar_p "/eventos/$E1"; grep -c 'Ingressos esgotados' /tmp/f04.html; grep -c "action=\"/eventos/$E1/comprar\"" /tmp/f04.html
 pagina /dev/null /; item "$E1" | grep -oE 'data-vagas="[0-9]+"|Vagas disponíveis: [0-9]+|Ingressos esgotados'
-sql "select channel, status, count(*) from tickets where event_id='$E1' group by channel, status order by channel, status"
+sql "select channel, status, count(*) from tickets where event_id='$E1' group by channel, status order by channel::text, status::text"
 ```
 Esperado:
 - ao abrir, a página responde `200` com `Vagas disponíveis: 1` e o formulário (`1`);
