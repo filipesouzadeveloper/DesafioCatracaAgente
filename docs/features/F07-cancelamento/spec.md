@@ -183,11 +183,13 @@ Retorno do domínio (equivalente JSON de `cancelEvent`):
 
 ### 5.3 Seção na página de gestão
 
+O React 19 escreve `action` antes de `method` na tag `<form>`, qualquer que seja a ordem no JSX; os exemplos abaixo seguem o HTML real.
+
 Evento publicado, `GET /organizador/eventos/{id}`:
 ```html
 <section id="cancelamento">
   <h2>Cancelamento</h2>
-  <form method="get" action="/organizador/eventos/evt_k3m9q2x7ab4c">
+  <form action="/organizador/eventos/evt_k3m9q2x7ab4c" method="get">
     <input type="hidden" name="cancelar" value="confirmar"/>
     <button type="submit">Cancelar evento</button>
   </form>
@@ -199,7 +201,7 @@ Evento publicado, `GET …?cancelar=confirmar`:
 <section id="cancelamento">
   <h2>Cancelamento</h2>
   <p role="alert" data-cancelamento-confirmacao="">Esta ação é irreversível. Confirmar cancelamento?</p>
-  <form method="post" action="/organizador/eventos/evt_k3m9q2x7ab4c/cancelar">
+  <form action="/organizador/eventos/evt_k3m9q2x7ab4c/cancelar" method="post">
     <button type="submit">Confirmar cancelamento</button>
   </form>
   <a href="/organizador/eventos/evt_k3m9q2x7ab4c">Voltar</a>
