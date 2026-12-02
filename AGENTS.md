@@ -65,10 +65,11 @@ docker compose -f docker-compose.test.yml down -v
 - **Mutações da UI seguem o padrão PRG:** formulário HTML nativo (`method="post"`) → Route Handler → `redirect303(path)` ([src/server/http.ts](src/server/http.ts)) com **`Location` relativo** (ex.: `/organizador`). Nunca use `NextResponse.redirect` nem URL montada a partir de `req.url`: com `next start -H 0.0.0.0` o host sai como `0.0.0.0`. Erros voltam por query string (`?erro=<código>`).
 - Autorização: páginas usam `requireOrganizer` / `requireParticipant` / `getCurrentUser`; Route Handlers usam `authorizeRequest(req, papel)` ([src/server/auth/guards.ts](src/server/auth/guards.ts)). Evento de outro organizador responde como inexistente (404).
 - O compose oficial fixa `GATEWAY_DELAY_SCALE: "1"` (modo do avaliador). Para rodar o produto com atrasos curtos localmente, use um `docker-compose.override.yml` (ignorado pelo git); nunca altere o compose oficial para isso. Os gates já usam `0.01`.
-- **Comandos de verificação nos contratos** (lições das emendas de contrato da Wave 3):
+- **Comandos de verificação nos contratos** (lições das emendas de contrato das Waves 3 e 4):
   - **Payload RSC:** o Next repete o texto renderizado dentro de `self.__next_f.push(...)` no mesmo HTML. Conte a tag HTML (ex.: `grep -o '<p>Texto\.</p>'`) ou exija só presença; nunca a contagem da string solta.
   - **Ordenação de enum:** `order by` numa coluna enum do Postgres segue a ordem de declaração do enum, não a alfabética. Use `order by coluna::text`.
   - **Não corte a saída** com `head -N` quando o esperado depende de linhas de vários arquivos (causou a reprovação do C17 da F06); prefira `grep -oh … | sort -u` ou `grep -c` por arquivo.
+  - **Ordem dos atributos de `<form>`:** o React 19 (inclusive o embutido no Next 15) sempre escreve `<form action="…" method="…">`, com `action` antes de `method`, qualquer que seja a ordem no JSX. Busque a tag nessa ordem, ou cada atributo separado; nunca `method` antes de `action` (causou a emenda do C05 da F07, commit `2baa172`).
 - Datas no fuso fixo `America/Sao_Paulo` (−03:00) via [src/lib/time.ts](src/lib/time.ts); dinheiro em centavos, exibido com `formatBRL` ([src/lib/format.ts](src/lib/format.ts)).
 
 ## Convenções de código
