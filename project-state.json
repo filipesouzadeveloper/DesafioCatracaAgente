@@ -1,6 +1,6 @@
 {
   "project": "catraca",
-  "updatedAt": "2026-11-30",
+  "updatedAt": "2026-12-02",
   "statusLegend": {
     "pending": "não iniciada",
     "spec_ready": "spec, plano e contrato prontos",
@@ -66,11 +66,11 @@
     "F07": {
       "name": "Cancelamento de evento",
       "wave": 4,
-      "status": "in_review",
+      "status": "done",
       "docs": "docs/features/F07-cancelamento",
       "branch": "feat/F07-cancelamento",
       "pr": "https://github.com/filipesouzadeveloper/DesafioCatracaAgente/pull/7",
-      "latestReport": null,
+      "latestReport": "docs/features/F07-cancelamento/reports/2026-12-02-eval-01.md",
       "notes": "O contrato do F07 deve verificar separadamente a vitrine (CF-16, F04) e a API de parceiros (CF-17, F05): a consulta 'eventos à venda' existe em dois módulos (src/server/storefront e src/server/partner), ambos filtrando só PUBLISHED e calculando vagas por seats.ts. Também deve cobrir, com teste automatizado e item de contrato, o fluxo real check-in (F06) → GET /api/partner/tickets/{id} (F05) devolvendo \"checkedIn\": true: hoje os gates só verificam checkedIn true com ingresso criado já marcado pela fábrica makeTicket (tests/integration/partner.tickets.test.ts), porque F05 e F06 foram feitas em paralelo; o checkInTicket nunca é exercitado junto da API de parceiros. Atendido na F07: itens C12 (vitrine) e C13 (API) separados no contrato; check-in real refletido na API coberto por C04/C13 e pelo teste \"check-in aparece na API\" (tests/integration/cancellation.cross.test.ts)."
     }
   }
