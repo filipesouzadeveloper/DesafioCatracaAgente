@@ -112,13 +112,13 @@ Em cada wave, o primeiro commit de cada PR é anterior ao último commit dos out
   - o veredito de cada item com a evidência (saída real dos comandos).
 - O relatório é commitado sozinho e nunca editado: cada um aparece num único commit (`git log --format="%h %ad" --date=iso -- <relatório>`).
 - Item reprovado volta para correção e para uma nova avaliação, com relatório novo:
-  - F02: o eval-01 reprovou o C24, o código foi corrigido e o eval-02 aprovou;
+  - F02: o eval-01 reprovou o C24, porque o teste de concorrência citava colunas do gateway, que o contrato pedia para não aparecerem; o teste foi ajustado (`44a7475`), sem mudança no código do produto, e o eval-02 aprovou;
   - F06: o eval-01 reprovou o C17 por um erro no comando do contrato, que foi corrigido sem mudança de código, e o eval-02 aprovou.
 - Depois que a implementação começa, qualquer mudança no contrato precisa de autorização do usuário e fica listada no PR.
 - Uma feature só vai para `done` no `project-state.json` quando o relatório mais recente aprova todos os itens.
 
 ### Melhorias futuras
 
-Ficaram fora de propósito, para não colocar na `main` código que nenhum avaliador verificou depois das avaliações:
+Ficaram de fora, de propósito, para não colocar na `main` código que nenhum avaliador verificou depois das avaliações:
 - Unificar os dois helpers de sinal dos testes concorrentes (`deferred` em `tests/helpers/events.ts` e `createSignal` em `tests/helpers/async.ts`).
 - Migrar a configuração `package.json#prisma` (seed) para `prisma.config.ts`, já que o Prisma 6 marca a configuração no `package.json` como obsoleta e a remove no Prisma 7.
