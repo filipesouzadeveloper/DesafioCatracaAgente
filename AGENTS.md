@@ -89,6 +89,7 @@ docker compose -f docker-compose.test.yml down -v
 | PRD (features, dependências, waves, critérios) | [docs/PRD.md](docs/PRD.md) |
 | Pasta de cada feature (spec, plano, contrato, relatórios) | `docs/features/FXX-<nome>/` — ex.: [docs/features/F01-fundacao/](docs/features/F01-fundacao/) com `spec.md`, `plan.md`, `contract.md` e `reports/` |
 | Estado do projeto | [project-state.json](project-state.json) |
+| Relatório da validação final (Fluxo do avaliador na `main`) | [docs/reports/](docs/reports/) → [2026-12-02-validacao-final.md](docs/reports/2026-12-02-validacao-final.md) |
 | Scripts do harness | [scripts/](scripts/) (`up.sh`, `down.sh`, `gates.sh`, `npm.sh`, `docker-entrypoint.sh`; com o produto no ar: `fluxo-avaliador.sh`, que executa os passos 2 a 16 do Fluxo do avaliador por HTTP e sai com 0 só se todas as verificações passarem, e `rajada.sh [rodadas]`, que repete a rajada do passo 15) |
 | Compose do produto / dos gates | [docker-compose.yml](docker-compose.yml) / [docker-compose.test.yml](docker-compose.test.yml) |
 | Schema e migrações / seed | [prisma/](prisma/) / [src/server/seed.ts](src/server/seed.ts) |

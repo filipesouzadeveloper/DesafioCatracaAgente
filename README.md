@@ -42,6 +42,7 @@ Chave de parceiro (`$KEY`, cabeçalho `X-Api-Key`): `catraca-parceiro-dev`
 | PRD (features, Consumes/Provides, grafo de dependências, waves, critérios de aceite e cross-feature, fora de escopo) | [docs/PRD.md](docs/PRD.md) |
 | Porta de entrada dos agentes (comandos, regras, mapa) | [AGENTS.md](AGENTS.md) (o [CLAUDE.md](CLAUDE.md) aponta para ele) |
 | Estado do projeto (status e relatório mais recente de cada feature) | [project-state.json](project-state.json) |
+| Relatório da validação final (Fluxo do avaliador na `main`, a partir de um clone limpo) | [docs/reports/](docs/reports/) → [2026-12-02-validacao-final.md](docs/reports/2026-12-02-validacao-final.md) |
 | Scripts do harness | [scripts/](scripts/) (`up.sh`, `down.sh`, `gates.sh`, `npm.sh`, `fluxo-avaliador.sh`, `rajada.sh`, `compra.ts`) |
 | Seed / schema e migrações | [src/server/seed.ts](src/server/seed.ts) / [prisma/](prisma/) |
 
