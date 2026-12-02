@@ -15,6 +15,7 @@ MVP de venda de ingressos para eventos pequenos (shows em bar, workshops, meetup
 - A primeira subida baixa as imagens e faz o build, o que leva alguns minutos. O `up.sh` aplica as migrações, roda a seed (que pode rodar de novo sem erro) e só termina quando `app`, `db` e `worker` estão saudáveis.
 - O produto sobe no modo padrão: gateway de pagamento simulado, com os tempos de resposta do brief, sem nenhuma chave real.
 - Os gates sobem um ambiente isolado (projeto compose `catraca-test`), que é sempre derrubado ao final, e saem com código diferente de 0 se algo falhar.
+- Fluxo do avaliador automatizado, com o produto no ar: `./scripts/fluxo-avaliador.sh`. Executa os passos 2 a 16 do fluxo público (docs/brief.md) só por HTTP, pelos mesmos formulários que o navegador envia e pelas rotas da API de parceiros, sem acessar banco nem containers. Imprime uma linha `OK`/`FALHOU` por verificação e sai com 0 só se todas passarem. Leva cerca de 2 minutos, porque espera os 45 s do gateway lento duas vezes. Cria eventos e uma conta novos a cada execução, então pode rodar de novo sem derrubar. Os passos 1, 17 e 18 (subir de um clone limpo; gates, derrubar e subir de novo; artefatos) ficam com o avaliador.
 - Rajada de compras simultâneas (passo 15 do Fluxo do avaliador, repetido em eventos novos), com o produto no ar: `./scripts/rajada.sh [rodadas]`. Cada rodada cria e publica um evento de lotação 5 e dispara 30 compras pela API; sai com 0 só se todas as rodadas tiverem exatamente 5 × 202 e 25 × 409.
 
 ## Endereços
@@ -41,7 +42,7 @@ Chave de parceiro (`$KEY`, cabeçalho `X-Api-Key`): `catraca-parceiro-dev`
 | PRD (features, Consumes/Provides, grafo de dependências, waves, critérios de aceite e cross-feature, fora de escopo) | [docs/PRD.md](docs/PRD.md) |
 | Porta de entrada dos agentes (comandos, regras, mapa) | [AGENTS.md](AGENTS.md) (o [CLAUDE.md](CLAUDE.md) aponta para ele) |
 | Estado do projeto (status e relatório mais recente de cada feature) | [project-state.json](project-state.json) |
-| Scripts do harness | [scripts/](scripts/) (`up.sh`, `down.sh`, `gates.sh`, `npm.sh`, `rajada.sh`, `compra.ts`) |
+| Scripts do harness | [scripts/](scripts/) (`up.sh`, `down.sh`, `gates.sh`, `npm.sh`, `fluxo-avaliador.sh`, `rajada.sh`, `compra.ts`) |
 | Seed / schema e migrações | [src/server/seed.ts](src/server/seed.ts) / [prisma/](prisma/) |
 
 **Features** (cada pasta tem `spec.md`, `plan.md`, `contract.md` e `reports/`):
